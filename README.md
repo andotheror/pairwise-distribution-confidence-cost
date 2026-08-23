@@ -32,6 +32,8 @@ $$
 
 ## Files
 
-- `main.pdf`, the paper.
-- `supplement.pdf`, full proofs and the deterministic verification audit.
-- `*.ots`, OpenTimestamps proofs establishing the existence date of each file.
+- `main_old_2026-07-30.pdf`, the paper as first published, with its OpenTimestamps proof `main_old_2026-07-30.pdf.ots`.
+- `supplement_old_2026-07-30.pdf`, the supplement as first published, with its OpenTimestamps proof `supplement_old_2026-07-30.pdf.ots`.
+- `supplement.pdf`, the current version.
+- source: `aistats2027.sty`, `main.tex`, `references.bib`, `supplement.tex`.
+- also: `supplement.aux`, `supplement.bbl`.
