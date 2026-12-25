@@ -26,8 +26,7 @@
 \newcommand{\supp}{\operatorname{supp}}
 \newcommand{\ip}[2]{\langle #1,#2\rangle}
 
-\runningtitle{Menu Size and Conditional Distribution Learning}
-\ifdefined\hypersetup\hypersetup{pdfauthor={},pdfsubject={Preprint}}\fi
+\runningtitle{The Menu-Size Law}\ifdefined\hypersetup\hypersetup{pdfauthor={},pdfsubject={Preprint}}\fi
 \begin{document}
 
 \twocolumn[
@@ -65,7 +64,7 @@ Green-function bound. At the same time, the $k$-winner chain refreshes from
 stationarity with probability $(k-1)/(n-1)$. Markov-chain bounded differences
 then supplies the optimal confidence term without restarts. A heavy-label
 family proves that each adaptive menu carries only
-$O(k\varepsilon^2/n)$ KL information, matching the upper bound. The learner simultaneously minimizes calls and total menu entries up to constants. Fixing menus before observing the responses can cost an additional factor of at least order $n/k$ in the confidence term.
+$O(k\varepsilon^2/n)$ KL information, matching the upper bound. The learner simultaneously minimizes calls and total menu entries up to constants. With all menus fixed in advance the sharp complexity is instead $\Theta((n+(n/k)^2\log(1/\delta))/\varepsilon^2)$. A single fixed family of $\Theta((n/k)^2)$ available menus attains both call bounds. This family size is optimal even for adaptive learning.
 \end{abstract}
 
 \section{Introduction}
@@ -609,7 +608,36 @@ All other menus have identical response laws, using a common uniform answer on n
 Consequently the limiting experiment has minimum sum of testing errors at most $2\delta$. By Bretagnolle--Huber its relative entropy is at least $\log(1/(4\delta))$. Conditional independence and the common design law bound it above by $40\varepsilon^2$ times the expected number of menus containing $i,j$. Sum over ordered pairs. Each menu contributes $|S_t|(|S_t|-1)$, proving the claim.
 \end{proof}
 
-For $\log(1/\delta)\ge k$, the lower bound exceeds the adaptive rate by a factor of order at least $n/k$. At constant confidence it already separates the two models whenever $k=o(\sqrt n)$. The argument uses the same design law for every hard pair, which is precisely what carrying the winner forward avoids.
+\begin{theorem}[One batch]\label{thm:onebatch}
+In the range of Theorem~\ref{thm:minimax}, the minimax number of calls with all menus fixed before the responses is
+\[
+ \Theta\!\left(\frac{n+(n/k)^2\log(1/\delta)}{\varepsilon^2}\right).
+\]
+The upper bound is polynomial time and permits zeros.
+\end{theorem}
+
+\begin{proof}
+The preceding proposition and the adaptive dimension lower bound give necessity. For sufficiency, partition the labels into $b=\lceil n/\lfloor k/2\rfloor\rceil$ groups of size at most $\lfloor k/2\rfloor$. Write $w_g$ for their masses and $p_g$ for their conditional laws, using the oracle law at zero mass. A query to the union of two groups, retaining only the winner's group, is exactly a pair query for $w$. It obeys the same null-menu convention. We prescribe two independent lists of menus. Unlike the nonadaptive problem in \citet{mnl}, only the distribution on the full slate must be recovered.
+
+\paragraph{Group masses.} Write $L=\log(1/\delta)$. For $b\ge4$, Algorithm~\ref{alg:learner} on $b$ labels with pairs needs $h=O(bL/\varepsilon^2)$ transitions including burn-in for TV error $\varepsilon/2$ and failure $\delta/4$. To simulate it, prequery independent uniformly random unordered pairs of groups, using their unions. Scan the answers in order. Whenever the pair contains the chain's current state, move to the winning group. Otherwise discard this call. Conditional on the entire scanned prefix, the next pair is usable with probability $2/b$, and given usability its partner is uniform among the other groups. Thus the accepted transitions in an infinite stream have exactly the desired law. The usability indicators are independent Bernoulli variables since their conditional success probability is constant. A prefix of $\lceil 4b(h+L)\rceil$ calls contains at least $h$ usable calls except with probability at most $\delta/4$ by Chernoff. The infinite-stream coupling avoids conditioning the accuracy guarantee on success of the simulation. For $b<4$ use the same pair algorithm on four groups with empty groups added, simulating queries involving empty groups locally by returning the nonempty group when there is one. Move any estimated mass on dummy groups to the first real group, which cannot increase TV.
+
+\paragraph{Within groups.} Query each individual group $r=\lceil C(k+L)/\varepsilon^2\rceil$ times and take its empirical distribution $\widehat p_g$. For $Z=\sum_g w_g\TV(p_g,\widehat p_g)$ we have $\E Z\le\tfrac12\sqrt{k/r}$ by Cauchy--Schwarz. Changing a single sample changes $Z$ by at most $w_g/r$. The sum of squared sensitivities is $\sum_g w_g^2/r\le 1/r$. Bounded differences therefore gives $Z\le\varepsilon/2$ except with probability $\delta/2$ for a sufficiently large universal $C$. Concentrating this weighted error directly avoids a union bound over groups.
+
+Return the mixture with masses $\widehat w_g$ and laws $\widehat p_g$. Its TV error is at most $\TV(w,\widehat w)+Z$. The two lists together cost $O((b^2L+b(k+L))/\varepsilon^2)$, as claimed.
+\end{proof}
+
+Consequently a single batch is minimax up to constants at fixed confidence exactly when $k=\Omega(\sqrt n)$. For $L\ge k$, adaptivity saves a factor of order $n/k$.
+
+\begin{corollary}[Optimal menu inventory]
+In the same parameter range, a fixed collection of $\Theta((n/k)^2)$ menus suffices to achieve both minimax call bounds. Any fixed collection permitting uniform learning, even adaptively with unlimited calls, needs at least $\binom n2/\binom k2$ menus.
+\end{corollary}
+\begin{proof}
+Use the groups and all pairwise unions from Theorem~\ref{thm:onebatch}. The one-batch construction uses only these menus. With adaptive queries, run the pair chain directly on the groups, asking for the union of the current group and its proposed partner. This replaces the simulated transitions by $O(bL/\varepsilon^2)$ calls. The within-group estimates are unchanged, giving $O((n+bL)/\varepsilon^2)$ calls in total.
+
+Conversely if two labels never occur together, exchanging their masses $1/4$ and $3/4$ with all other masses zero leaves every response law unchanged under common null-menu answers. The two targets are separated by TV distance $1/2$. Thus every pair must be covered, giving the bound by counting.
+\end{proof}
+
+This reduction gives a second proof of the adaptive call bound from the pair case alone. The direct winner chain additionally gives an occupation guarantee for every menu size without a predefined partition.
 
 \section{Why the Separation Is Necessary}
 \label{sec:separation}
@@ -669,7 +697,7 @@ sample \citep{fotakis2022perfect}. Classical biased-sampling theory is
 asymptotic and fixed-design \citep{vardi1985empirical,gill1988large}.
 
 \paragraph{Scope.}
-The theorem assumes that every menu of size at most $k$ is available. It does
+The direct winner chain uses all size-$k$ menus. The grouping construction shows how to restrict this inventory while retaining optimal call complexity. It does
 not characterize arbitrary fixed hypergraphs of menus. Such families can have
 additional connectivity, overlap, and dynamic-range costs. The present result
 isolates the exact effect of cardinality when menu choice is unrestricted.
@@ -683,6 +711,18 @@ $1/n$ for pairs to one for the full domain. A matching adaptive information
 bound shows that no other estimator can bypass this tradeoff.
 
 \bibliography{references}
+
+\section*{Reproducibility Checklist}
+
+\begin{enumerate}
+\item Theorem~\ref{thm:minimax} states every parameter range and oracle
+assumption. The paper and supplement together prove the lemmas, including zero masses,
+arbitrary starts, adaptive queries, and the half-heavy limit.
+\item The work is theoretical and uses no empirical data. A deterministic
+script checks stationarity, PSD, minorization, every adjacent-menu Loewner
+inequality, Green domination, finite-horizon covariance, and bounded-menu KL
+on 169 seeded profiles across every menu size.
+\end{enumerate}
 
 \appendix
 \section{Adaptive stopping and the prices of calls and entries}\label{sec:extension}
@@ -699,5 +739,21 @@ Conversely a single deterministic-length procedure attains both simultaneously w
 For necessity we may drop singleton or empty requests. The argument at \eqref{eq:rare-coin} bounds conditional divergence on each active call by $C\varepsilon^2 j/n$. Pad with a deterministic symbol after stopping and truncate at $N$. By the chain rule, divergence is at most $C\varepsilon^2\min(S,kQ)/n$. Testing with an arbitrary decision on timeout gives both error probabilities at most $\delta+Q/N$. Let $N$ tend to infinity in the testing inequality used for \eqref{eq:confidence-lower}. This gives both confidence terms.
 
 To obtain the dimension term at the endpoint $\delta=1/8$, one can instead use the dimension argument \eqref{eq:dimension-lower} on the transcript stopped at $\lceil 64 Q\rceil$: timeout adds at most $1/64$ to the failure probability. Equivalently, the same information calculation applies directly since the conditional information bound per active call is multiplied by the probability of reaching that call. Summing these probabilities replaces the deterministic length by its expectation. For sufficiency run Theorem~\ref{thm:minimax} with cap $\min(k,\lceil L\rceil)$. Its call count has the required order and multiplying by this smaller cap gives the entry bound. Thus the learner need not know the relative prices, and varying the price cannot create an asymptotic advantage for adaptive menu sizes over a single well-chosen size.
+
+\section{The entry cost of one batch}
+
+Even with unrestricted menus, a fixed design has an additional entry cost. In the parameter range of Theorem~\ref{thm:minimax},
+\[
+ \E \sum_t |S_t| \gtrsim n\varepsilon^{-2}\log n.
+\]
+In contrast, the adaptive bound above is linear in $n$ at constant confidence.
+
+To see this, take each dyadic $m$ between 2 and $n$ in turn. On a uniformly random support of size $m$, arrange the labels in known pairs. Independently for each pair choose a fair sign ordering the two masses $(1\pm 8\varepsilon)/m$. Even if the decoder is given the support after the queries, the answer transcript must convey $\Omega(m)$ nats about the signs. In fact, ordering each pair by estimated probability makes at most $m/8$ mistakes on success, since each mistake costs at least $8\varepsilon/m$ in TV. On failure there are at most $m/2$ mistakes. Hence the average bit error is at most $3/8$. The conditional entropy bound for each bit and concavity of binary entropy give information at least $(m/2)(\log 2-h(3/8))$, where $h$ uses natural logarithms. Here the original decoder can always be used, ignoring the extra support information until ordering the pairs.
+
+Condition on the design and support. A menu hitting the support at most once gives no information, taking uniform answers on null menus. Otherwise the likelihood ratio to uniform on the intersection differs from one by at most $16\varepsilon/(1-8\varepsilon)$. Relative entropy is bounded by chi-square, so the information per such menu is $O(\varepsilon^2)$, even conditional on earlier answers. A fixed menu of size $s$ hits twice or more with probability at most $\min(1,(ms/n)^2)$ by counting pairs. The design is independent of both support and signs. Thus for every such $m$,
+\[
+ n\lesssim\varepsilon^2\E\sum_t |S_t|\min\{m|S_t|/n,n/(m|S_t|)\}.
+\]
+Summing over dyadic $m$ proves the claim since each menu's multiplier sums to a universal constant.
 
 \end{document}
