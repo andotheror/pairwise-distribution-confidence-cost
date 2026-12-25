@@ -1,5 +1,9 @@
 # The Confidence Cost of Pairwise Distribution Learning
 
+How many pairwise comparisons are needed to estimate normalized weights in total variation with a small probability of failure?
+
+[Full text](https://andotheror.github.io/p/the-confidence-cost-of-pairwise-distribution-learning.pdf) | [Paper page](https://andotheror.github.io/p/the-confidence-cost-of-pairwise-distribution-learning.html) | [DOI](https://doi.org/10.5281/zenodo.22061102)
+
 ## Abstract
 
 Pairwise conditional access to an unknown distribution returns a draw from the distribution restricted to any requested pair. At constant confidence, this weak oracle is as sample-efficient for labeled total-variation learning as ordinary sampling, up to constants. We show that this equivalence fails at high confidence.
