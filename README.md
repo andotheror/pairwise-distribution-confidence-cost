@@ -1,9 +1,13 @@
 # The Menu-Size Law for Conditional Distribution Learning
 
-[Paper](main.pdf) | [Paper page](https://andotheror.github.io/p/the-confidence-cost-of-pairwise-distribution-learning.html) | [DOI](https://doi.org/10.5281/zenodo.25627440) | [Supplement](supplement.pdf)
+[Paper](main.pdf) | [Paper page](https://andotheror.github.io/p/the-confidence-cost-of-pairwise-distribution-learning.html) | [DOI](https://doi.org/10.5281/zenodo.25695479)
 
-How does limiting the size of a conditional sampling query affect distribution learning in total variation?
+How many conditional samples are needed to learn a distribution when each query can offer only a limited menu of labels?
 
-The minimax confidence cost interpolates between pairwise comparisons and unrestricted sampling. A Markov chain with the target stationary law achieves the menu-size dependence. Each query returns one label drawn conditionally from a subset chosen by the learner. For n labels, menus of size at most k, total variation error ε and failure probability δ, the adaptive query complexity is Θ((n + (n/k) log(1/δ))/ε²) for small ε and δ, with n/k replaced by (n/k)² for queries fixed in advance. The paper also characterizes the minimum number of distinct menus needed to achieve these rates, including for distributions with zero probabilities.
+Each response is a draw from the target distribution restricted to the selected menu. For n labels, menu size at most k, total variation error ε and failure probability δ, adaptive query complexity is of order (n + (n/k) log(1/δ))/ε². A Markov chain that repeatedly updates the current label achieves the optimal confidence cost. Fixing all queries before observing any responses replaces n/k by its square in the confidence term. We also determine how large a library of menus is necessary and characterize the power of two batches up to logarithmic factors at fixed accuracy and confidence.
 
-Keywords: conditional sampling, distribution learning, pairwise queries, menu size
+Keywords: conditional sampling, pairwise comparisons, distribution learning, minimax query complexity, adaptive experiments
+
+[Supplementary material](supplement.zip)
+
+[First release](main_old_2026-07-30.pdf) | [First supplement](supplement_old_2026-07-30.pdf)

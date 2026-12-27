@@ -26,10 +26,11 @@
 \newcommand{\supp}{\operatorname{supp}}
 \newcommand{\ip}[2]{\langle #1,#2\rangle}
 
-\runningtitle{The Menu-Size Law}\ifdefined\hypersetup\hypersetup{pdfauthor={},pdfsubject={Preprint}}\fi
+\ifdefined\hypersetup\hypersetup{pdfauthor={},pdfsubject={Preprint}}\fi
 \begin{document}
 
 \twocolumn[
+\runningtitle{The Menu-Size Law for Conditional Distribution Learning}
 \aistatstitle{The Menu-Size Law for\\Conditional Distribution Learning}
 
 \aistatsauthor{Pahan Dewasurendra}
@@ -64,7 +65,7 @@ Green-function bound. At the same time, the $k$-winner chain refreshes from
 stationarity with probability $(k-1)/(n-1)$. Markov-chain bounded differences
 then supplies the optimal confidence term without restarts. A heavy-label
 family proves that each adaptive menu carries only
-$O(k\varepsilon^2/n)$ KL information, matching the upper bound. The learner simultaneously minimizes calls and total menu entries up to constants. With all menus fixed in advance the sharp complexity is instead $\Theta((n+(n/k)^2\log(1/\delta))/\varepsilon^2)$. A single fixed family of $\Theta((n/k)^2)$ available menus attains both call bounds. This family size is optimal even for adaptive learning.
+$O(k\varepsilon^2/n)$ KL information, matching the upper bound. The learner simultaneously minimizes calls and total menu entries up to constants. With all menus fixed in advance the sharp complexity is instead $\Theta((n+(n/k)^2\log(1/\delta))/\varepsilon^2)$. A single fixed family of $\Theta((n/k)^2)$ available menus attains both call bounds. This family size is optimal even for adaptive learning. With two batches the fixed-accuracy, fixed-confidence complexity is $\widetilde\Theta(n+n^{4/3}/k^2)$.
 \end{abstract}
 
 \section{Introduction}
@@ -639,6 +640,8 @@ Conversely if two labels never occur together, exchanging their masses $1/4$ and
 
 This reduction gives a second proof of the adaptive call bound from the pair case alone. The direct winner chain additionally gives an occupation guarantee for every menu size without a predefined partition.
 
+\paragraph{Two batches.} Appendix~\ref{sec:two} shows that a single opportunity to adapt already moves the menu threshold for nearly linear cost from $\sqrt n$ to $n^{1/6}$ at fixed accuracy and confidence, up to logarithmic factors. The first batch screens for heavy labels. The second estimates local laws and recovers their relative masses from cross-group comparisons.
+
 \section{Why the Separation Is Necessary}
 \label{sec:separation}
 
@@ -712,17 +715,7 @@ bound shows that no other estimator can bypass this tradeoff.
 
 \bibliography{references}
 
-\section*{Reproducibility Checklist}
 
-\begin{enumerate}
-\item Theorem~\ref{thm:minimax} states every parameter range and oracle
-assumption. The paper and supplement together prove the lemmas, including zero masses,
-arbitrary starts, adaptive queries, and the half-heavy limit.
-\item The work is theoretical and uses no empirical data. A deterministic
-script checks stationarity, PSD, minorization, every adjacent-menu Loewner
-inequality, Green domination, finite-horizon covariance, and bounded-menu KL
-on 169 seeded profiles across every menu size.
-\end{enumerate}
 
 \appendix
 \section{Adaptive stopping and the prices of calls and entries}\label{sec:extension}
@@ -755,5 +748,137 @@ Condition on the design and support. A menu hitting the support at most once giv
  n\lesssim\varepsilon^2\E\sum_t |S_t|\min\{m|S_t|/n,n/(m|S_t|)\}.
 \]
 Summing over dyadic $m$ proves the claim since each menu's multiplier sums to a universal constant.
+
+\section{The price of two batches}\label{sec:two}
+
+In two batches the learner chooses one list of menus, sees all its replies, then commits to the entire remaining list. What can be gained from just one opportunity to change the design?
+
+\begin{theorem}\label{thm:two}
+In the range of Theorem~\ref{thm:minimax}, consider two batches. For a worst-case call budget, the two-batch minimax complexity satisfies
+\[
+ \begin{aligned}
+ q^{(2)}_{\le k}&\gtrsim n/\varepsilon^2+n^{4/3}/k^2,\\
+ q^{(2)}_{\le k}&\lesssim
+ \frac{(n+n^{4/3}/k^2)\log^2(2n/\delta)}{\varepsilon^2}.
+ \end{aligned}
+\]
+The lower bound holds even for strictly positive laws. The upper bound is polynomial time.
+\end{theorem}
+
+At fixed accuracy and confidence the quadratic term $(n/k)^2$ falls to $n^{4/3}/k^2$. In particular the transition to nearly linear cost moves from $k$ of order $\sqrt n$ to $k$ of order $n^{1/6}$, up to logarithms. The bounds leave the joint accuracy and confidence dependence open.
+
+\subsection{A hidden pair}
+
+The dimension term follows from adaptive learning (the hard family has full support, and an odd leftover label can receive fixed mass $1/n$). To see the batch obstruction, consider a uniform random ranking of the labels and the ideal experiment in which each menu returns its highest-ranked member. The $n^{4/3}$ obstruction is familiar from noiseless two-round maximum finding \citep[Table~1, output size one]{bmp}. Indeed all pair comparisons inside one menu simulate its ideal answer in a single round, accounting for the $k^2$ divisor. The upper bound here must recover all masses from stochastic replies. We give the random-input argument since the learner can randomize its whole first batch and use set comparisons.
+
+Suppose there are at most $Q\le c n^{4/3}/k^2$ calls for a sufficiently small numerical $c$. We can assume $n$ large, since the dimension bound covers bounded $n$. For $r=\lfloor n^{2/3}\rfloor$, expose the unordered top $r$ and the ordering below it. Mark every top label sharing a first menu with any other top label.
+
+Conditional on the first design the expected number marked is at most
+\[
+ Qk(k-1)\frac{r(r-1)}{n(n-1)}\le 2cr .
+\]
+With probability at least $1-8c$ at most $r/4$ are marked. Reveal the exact ranks of the marked labels. Given the exposed set with at most $r/4$ marked, the first two ranks both avoid marks with probability at least $1/2$. On this event they are a uniform ordered pair among the unmarked labels, even after the first responses: each menu touching an unmarked label has it as its unique top-set member. Thus the conditional chance any second menu contains both first ranks is at most
+\[
+ Q\frac{k(k-1)}{(3r/4)(3r/4-1)}.
+\]
+Taking $c$ small makes this probability less than $1/8$. On the miss event the two possible orders are indistinguishable, so the unconditional identification error exceeds $1/8$ by a constant. For actual conditional draws, assign rank $j$ weight $\rho^{j-1}$ and normalize. As $\rho\downarrow0$ the probability of deviating from ideal replies is at most $Q\rho/(1-\rho)$ by coupling. A TV-accurate output identifies the maximum by its largest coordinate for small $\rho$. This proves necessity.
+
+\subsection{First batch: locate potential heavy labels}
+
+Write $R=n^{2/3}$ and $D=\log(2n/\delta)$. Use a sufficiently small constant multiple $\eta$ of $\varepsilon$. All error statements below hold simultaneously with failure at most $\delta$, using error probabilities $\delta/(100n^4)$ in the individual estimates and a union bound. It suffices to use $k\le n^{1/6}$ by reducing a larger cap to $\lfloor n^{1/6}\rfloor$. Bounded $n$ can use one batch. In particular $aR$ is small for $a=(k-1)/(n-1)$.
+
+Let $f_i$ denote the probability that $i$ loses on a uniformly random size-$k$ menu containing it. Query
+\[
+ O\left(\frac{nD}{kaR\eta^2}\right)
+\]
+independent uniform size-$k$ menus. Put $i$ in $H$ when its empirical loss frequency among appearances is at most $aR$. Call the complement $L$. Chernoff bounds for the appearance counts and conditional binomial frequencies give
+\[
+ f_i\le(1+\eta)aR\quad(i\in H),\qquad
+ f_j\ge(1-\eta)aR\quad(j\in L).
+\]
+Write $h=|H|$. On a random menu containing at least two members of $H$, at least half these members lose. Averaging over incidences gives
+\[
+ 2(1+\eta)aR\ge 1-\exp(-a(h-1))
+\]
+if $h>0$, so $h\le 4R$. Also $f_j\le a/p_j$ for $p_j>0$ by bounding the expected total opposing mass. In particular $\max_{j\in L}p_j\le 2/R$.
+
+For $i\in H,j\in L$ let $u_{ij}$ be the probability that $j$ wins their pair. We need two consequences:
+\begin{align}
+ s_i:=\sum_{j\in L}u_{ij}&\le 8R\quad(i\in H,\ p_i>0),\label{eq:vheavy}\\
+ \lambda:=p(L)>C\eta&\implies p_i\ge p_j/2\quad(i\in H,j\in L).\label{eq:vorder}
+\end{align}
+For the first, given that $i$ faces $j$, the sum of the other opposing weights is at most $p_i$ with probability at least $1/2$. Indeed a uniform set of $k-2$ others avoiding $i,j$ exceeds $p_i$ with probability at most $2f_i/(1-a)$, by conditioning a menu containing $i$ to avoid $j$ and dropping one random opponent. Thus each $j$ contributes at least $a u_{ij}/4$ to $f_i$.
+
+For the second let $j$ be a largest mass in $L$, write $b=p_j>0$ and suppose $p_i<b/2$. Couple the two conditional menus by using the same $k-1$ opponents avoiding $i,j$ with probability $1-a$, and by including both labels with probability $a$. In the latter case the difference of loss probabilities is $(b-p_i)/(b+p_i+X)$ for remaining mass $X$. The preceding small-mass argument (also valid at $p_i=0$) gives a contribution at least $a/8$. In the former case, with common opposing mass $Y$, the difference is nonnegative and for $0<Y\le 2b$ it is at least $Y/(18b)$ by subtraction. At $Y=0$ the loss probability for $j$ is zero.
+
+Each $\ell\in L\setminus\{j\}$ is present in the common set with probability at least $a$, and conditional on its presence the other $k-2$ weights sum to at most $b$ with probability at least $1/2$, now using $2f_i/(1-2a)$. Hence
+\[
+ 2\eta aR\ge f_i-f_j\gtrsim a+a(\lambda-b)/b.
+\]
+Since $b\le 2/R$, this proves \eqref{eq:vorder} with a universal $C$.
+
+\subsection{Second batch: local distributions}
+
+All lists below are chosen using only $H,L$ and fresh design randomness. Abort on $h>4R$ to bound the budget off the good event. Write $r$ and $q$ for the conditional laws on $L$ and $H$ when defined, taking arbitrary probability vectors on nonempty null sets. We first obtain
+\[
+ \lambda\TV(\widehat r,r)=O(\eta).
+\]
+To see why the factor $\lambda$ helps, suppose that $\lambda\ge z$ for a given $z\in(0,1]$. Randomly partition $L$ into
+\[
+ B=\max\{1,\lfloor zR/(C_1 D)\rfloor\}
+\]
+bins by independent uniform assignments. For large $C_1$ each bin has mass between $\lambda/(2B)$ and $2\lambda/B$ by Bernstein's inequality using the weight cap $2/R$. Each size is $O(n/B)$ by the same inequality. Abort this scale if its size bound fails. For $B=1$ learn on $L$ directly. Otherwise learn on every union of the first bin and another bin, all by Theorem~\ref{thm:onebatch} at TV tolerance $c_1\eta/z$ for small $c_1$ (singletons need no queries and sets of size two or three can use constant-size empirical sampling by pairs as in the padded construction).
+
+Divide each union estimate by its estimated mass on the first bin, which is bounded away from zero since the true share is at least $1/5$. Keep each bin once and normalize, defaulting to any distribution on failure. Each piece estimates its vector in units of the first bin's mass to $O(c_1\eta/z)$ in $\ell_1$, while the concatenated true vector has norm at least $B/2$. Thus the normalized error in TV is at most $\eta/z$ for small $c_1$.
+
+Use dyadic $z=1,1/2,\ldots$ down through $\max(\eta,1/n)$, stopping at the first value at or below that threshold. If $\eta<1/n$, include $1/n$ as the smallest scale instead of going below it. At $z=1/n$ with $\eta<1/n$ there is only one bin, so the guarantee holds even when $\lambda<z$. Return the estimate at the largest scale within $2\eta/y$ of every finer (smaller) scale $y$. The largest scale with guaranteed accuracy passes by the triangle inequality, and the selected estimate is within three times its tolerance of $r$. If none is guaranteed then $\lambda\le\eta$. This proves the weighted bound. Summing the one-batch costs gives
+\[
+ \sum_z O\left(\frac{z^2}{\eta^2}
+ \left[n+\left(B+\frac{n^2}{Bk^2}\right)D\right]\right)
+ \lesssim\frac{(n+R^2/k^2)D^2}{\eta^2}
+\]
+since $B\gtrsim zR/D$ and the scales sum to a constant.
+
+If $h=0$ this finishes the algorithm. Otherwise, partition $H$ into groups of size at most $\lfloor k/2\rfloor$ as in the one-batch proof, using just one group when $h\le k$. Estimate group weights $w_g=q(g)$ to TV tolerance $c_2\eta h/R$ by the one-batch pair construction on groups (choose $c_2$ small). This costs $O(R^2 D/(k^2\eta^2))$ since a single group has known weight. In each group take
+\[
+ t=\left\lceil C_2 (k+n/h)D/\eta^2\right\rceil
+\]
+independent within-group samples, using the empirical law for its conditional distribution. The resulting mixture $\widehat q$ has TV error $O(\eta)$ by bounded differences and the empirical mean bound. These assertions about $H$ only require $p(H)>0$.
+
+\subsection{Second batch: recovering the scale}
+
+Set $P=1-\lambda$. Conditional laws alone do not determine $P$. Detailed balance across the split gives
+\[
+ A=\frac1h\sum_{i\in H}q_i s_i,\quad
+ B_*=\frac1h\sum_{j\in L}r_j\sum_{i\in H}(1-u_{ij}),
+\]
+and hence $PA=\lambda B_*$.
+When $\lambda>C\eta$, \eqref{eq:vorder} gives $B_*\ge1/3$. We show that the second batch also provides nonnegative estimates with
+\[
+ P|\widehat A-A|+\lambda|\widehat B_*-B_*|=O(\eta).
+\]
+
+For $\widehat B_*$ estimate each inner average to additive $\eta$ with $O(D/\eta^2)$ independent uniform opponents from $H$ per $j$, then weight by $\widehat r$. This gives the claimed weighted error.
+
+For $\widehat A$, for every group and each of its $t$ sample slots draw a uniform opponent in $L$ and prequery it against every label in the group. Retain the comparison against the label returned in that slot. For $P>0$ and $w_g>0$ the retained light wins are independent Bernoulli variables of mean $a_g/|L|$, where
+\[
+ a_g=\sum_{i\in g}(q_i/w_g)s_i\le8R.
+\]
+Multiply their frequency by $|L|$ and clip to $[0,8R]$, obtaining $\widehat a_g$. Bernstein's inequality gives
+\[
+ |\widehat a_g-a_g|\lesssim\eta\sqrt{h a_g}+h\eta^2.
+\]
+Putting $\widehat A=\sum_g\widehat w_g\widehat a_g/h$ gives
+\[
+ |\widehat A-A|\lesssim
+ (R/h)\TV(\widehat w,w)+\eta\sqrt A+\eta^2
+\]
+by Cauchy--Schwarz whenever $P>0$. Clipping controls estimated weights on null groups even though their pair replies can be arbitrary. Since $PA\le1$, multiplying by $P$ proves the desired bound. This entire prequery list costs $ht=O(nD/\eta^2)$ since $h\le4R$ and $k\le n^{1/6}$.
+
+Finally set $\widehat\lambda=0$ if $\widehat B_*<1/6$, which implies $\lambda=O(\eta)$. Otherwise set
+\[
+ \widehat\lambda=\widehat A/(\widehat A+\widehat B_*).
+\]
+Indeed $|P\widehat A-\lambda\widehat B_*|=O(\eta)$ and the denominator is bounded below. Thus $|\widehat\lambda-\lambda|=O(\eta)$ in both cases. The mixture with weights $\widehat\lambda,1-\widehat\lambda$ and components $\widehat r,\widehat q$ has TV error $O(\eta)$ by the triangle inequality. Choosing the constant in $\eta$ finishes the proof.
 
 \end{document}
