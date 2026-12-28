@@ -27,10 +27,9 @@
 \newcommand{\ip}[2]{\langle #1,#2\rangle}
 
 \ifdefined\hypersetup\hypersetup{pdfauthor={},pdfsubject={Preprint}}\fi
-\begin{document}
+\begin{document}\runningtitle{The Menu-Size Law for Conditional Learning}
 
 \twocolumn[
-\runningtitle{The Menu-Size Law for Conditional Distribution Learning}
 \aistatstitle{The Menu-Size Law for\\Conditional Distribution Learning}
 
 \aistatsauthor{Pahan Dewasurendra}
@@ -65,7 +64,7 @@ Green-function bound. At the same time, the $k$-winner chain refreshes from
 stationarity with probability $(k-1)/(n-1)$. Markov-chain bounded differences
 then supplies the optimal confidence term without restarts. A heavy-label
 family proves that each adaptive menu carries only
-$O(k\varepsilon^2/n)$ KL information, matching the upper bound. The learner simultaneously minimizes calls and total menu entries up to constants. With all menus fixed in advance the sharp complexity is instead $\Theta((n+(n/k)^2\log(1/\delta))/\varepsilon^2)$. A single fixed family of $\Theta((n/k)^2)$ available menus attains both call bounds. This family size is optimal even for adaptive learning. With two batches the fixed-accuracy, fixed-confidence complexity is $\widetilde\Theta(n+n^{4/3}/k^2)$.
+$O(k\varepsilon^2/n)$ KL information, matching the upper bound. The learner simultaneously minimizes calls and total menu entries up to constants. With all menus fixed in advance the sharp complexity is instead $\Theta((n+(n/k)^2\log(1/\delta))/\varepsilon^2)$. A single fixed family of $\Theta((n/k)^2)$ available menus attains both call bounds. This family size is optimal even for adaptive learning. With two batches the fixed-accuracy, fixed-confidence complexity is $\widetilde\Theta(n+n^{4/3}/k^2)$. Pairs alone suffice for nearly linear cost in $O(\log\log n)$ batches.
 \end{abstract}
 
 \section{Introduction}
@@ -640,7 +639,7 @@ Conversely if two labels never occur together, exchanging their masses $1/4$ and
 
 This reduction gives a second proof of the adaptive call bound from the pair case alone. The direct winner chain additionally gives an occupation guarantee for every menu size without a predefined partition.
 
-\paragraph{Two batches.} Appendix~\ref{sec:two} shows that a single opportunity to adapt already moves the menu threshold for nearly linear cost from $\sqrt n$ to $n^{1/6}$ at fixed accuracy and confidence, up to logarithmic factors. The first batch screens for heavy labels. The second estimates local laws and recovers their relative masses from cross-group comparisons.
+\paragraph{Two batches.} Appendix~\ref{sec:two} shows that a single opportunity to adapt already moves the menu threshold for nearly linear cost from $\sqrt n$ to $n^{1/6}$ at fixed accuracy and confidence, up to logarithmic factors. The first batch screens for heavy labels. The second estimates local laws and recovers their relative masses from cross-group comparisons. With $d$ batches the exponent $4/3$ in the upper bound becomes $1+1/(2^d-1)$ by certifying relative accuracy on the retained set (Appendix~\ref{sec:hierarchy}).
 
 \section{Why the Separation Is Necessary}
 \label{sec:separation}
@@ -715,8 +714,6 @@ bound shows that no other estimator can bypass this tradeoff.
 
 \bibliography{references}
 
-
-
 \appendix
 \section{Adaptive stopping and the prices of calls and entries}\label{sec:extension}
 Suppose a learner can choose the menu size on every call, up to $k$, and stop adaptively. Let $Q$ and $S$ bound respectively its expected number of calls and expected total number of entries across menus, uniformly over the target. Write $L=\log(1/\delta)$. In the range of Theorem~\ref{thm:minimax}, necessary conditions are
@@ -751,7 +748,7 @@ Summing over dyadic $m$ proves the claim since each menu's multiplier sums to a 
 
 \section{The price of two batches}\label{sec:two}
 
-In two batches the learner chooses one list of menus, sees all its replies, then commits to the entire remaining list. What can be gained from just one opportunity to change the design?
+In two batches the learner chooses one list of menus, sees all its replies, then commits to the entire remaining list. What can be gained from just one opportunity to change the design? For comparison, \citet[Theorem~4.1]{xu2026} simulates any $T$ adaptive conditional queries on full-support laws to transcript TV error $\rho$ using $O(n^2(T+\log(1/\rho)))$ nonadaptive pairs. Theorem~\ref{thm:onebatch} exploits the specific pair chain to simulate $T$ transitions on $n$ labels with only $O(n(T+\log(1/\rho)))$ pairs by the same thinning principle.
 
 \begin{theorem}\label{thm:two}
 In the range of Theorem~\ref{thm:minimax}, consider two batches. For a worst-case call budget, the two-batch minimax complexity satisfies
@@ -765,7 +762,7 @@ In the range of Theorem~\ref{thm:minimax}, consider two batches. For a worst-cas
 The lower bound holds even for strictly positive laws. The upper bound is polynomial time.
 \end{theorem}
 
-At fixed accuracy and confidence the quadratic term $(n/k)^2$ falls to $n^{4/3}/k^2$. In particular the transition to nearly linear cost moves from $k$ of order $\sqrt n$ to $k$ of order $n^{1/6}$, up to logarithms. The bounds leave the joint accuracy and confidence dependence open.
+At fixed accuracy and confidence the quadratic term $(n/k)^2$ falls to $n^{4/3}/k^2$. In particular the transition to nearly linear cost moves from $k$ of order $\sqrt n$ to $k$ of order $n^{1/6}$, up to logarithms. The bounds leave the joint accuracy and confidence dependence open. Appendix~\ref{sec:hierarchy} treats more batches.
 
 \subsection{A hidden pair}
 
@@ -880,5 +877,94 @@ Finally set $\widehat\lambda=0$ if $\widehat B_*<1/6$, which implies $\lambda=O(
  \widehat\lambda=\widehat A/(\widehat A+\widehat B_*).
 \]
 Indeed $|P\widehat A-\lambda\widehat B_*|=O(\eta)$ and the denominator is bounded below. Thus $|\widehat\lambda-\lambda|=O(\eta)$ in both cases. The mixture with weights $\widehat\lambda,1-\widehat\lambda$ and components $\widehat r,\widehat q$ has TV error $O(\eta)$ by the triangle inequality. Choosing the constant in $\eta$ finishes the proof.
+
+
+\section{Few batches via certified relative estimation}\label{sec:hierarchy}
+
+For $d\ge1$ put $\gamma_d=1/(2^d-1)$ and write $D=\log(2n/(\varepsilon\delta))$. All constants in the next result are absolute, including the one inside the exponential.
+
+\begin{theorem}\label{thm:hierarchy}
+In the range of Theorem~\ref{thm:minimax}, $d$ batches suffice for total variation learning with
+\[
+ C^d D^{10}\varepsilon^{-2}\left(n+\frac{n^{1+\gamma_d}}{k^2}\right)
+\]
+queries. In particular, pairs alone give $O(n D^{O(1)}/\varepsilon^2)$ queries in $\lceil\log_2(1+\log n)\rceil$ batches.
+\end{theorem}
+
+The issue in iterating the two-batch construction is estimating the mass of the retained set. There can be very few survivors, so a small additive error on their conditional law can be amplified in the scale calculation. We instead certify relative accuracy, with a cost proportional to an inverse probability floor. The screen improves that floor by exactly the factor needed for recursion. We do not claim a matching lower bound for $d>2$.
+
+\subsection{A certificate that can decline}
+
+On $m$ labels with a parameter $M\ge m$ we ask for the following guarantee, up to a specified failure probability. The procedure can decline. Whenever it returns an estimate, every probability must be positive and estimated within a factor $1\pm e$, where $0<e\le1/32$. When all probabilities are at least $1/M$ it must return an estimate. These requirements concern normalized laws on nonnull sets only. We prove that $d$ batches suffice using
+\[
+ C^d D^6 e^{-2}M(1+m^{\gamma_d}/k^2)
+\]
+calls, using $D$ for the original problem and budgeting error as detailed below. A singleton is immediate.
+
+\paragraph{One batch.}
+Partition randomly into $b$ nearly equal groups of size at most $s=\min(m,\lfloor k/2\rfloor)$, with $b=\lceil m/s\rceil$. First certify the group law at floor $u=m/(2bM)$ and tolerance $e/10$. A sole group has known mass. For $b\ge2$ simulate the pair chain on groups from random group unions as in Theorem~\ref{thm:onebatch}. Use independent runs of $T=\lceil C_0/(ue^2)\rceil$ recorded states after $O(b)$ burn-in, where $C_0$ is sufficiently large. Each list of $O(bT)$ queries simulates one run except with probability below $1/100$ by the same thinning argument, and burn-in couples the run to stationarity with error below $1/100$ by pair minorization.
+
+If the least group weight $w$ is at least $u/4$, all capped masses in \eqref{eq:Ai} are at least $bw$. Thus $A_i\le 5/(bw)$ and \eqref{eq:variance}--\eqref{eq:profile} give relative variance $O(1/(Tw))$ at every coordinate. If $w<u/4$, a stationary run reports frequency at least $3u/4$ on a fixed smallest group with probability at most $4w/(3u)$. Take coordinate medians over $O(D)$ runs and require every median to be at least $3u/4$. By Markov's inequality in the small-weight case and Chebyshev's inequality otherwise, the test rejects below $u/4$, accepts above or at $u$, and gives the required precision on acceptance, except with the budgeted probability. Under the floor promise group masses are at least $u$.
+
+Repeat with $O(D)$ independent partitions, requiring every group test to pass. Prequery each group $O(DMs/(me^2))$ times. For each label require at least one partition where its empirical within-group share is at least $v=m/(12Ms)$. With high probability all selected frequencies have relative error at most $e/10$ and shares above $2v$ qualify, by multiplicative Chernoff bounds (shares below $v/2$ cannot pass on the good event). Under the promise each label has, in a given partition with probability at least half, fellow members of total weight at most $4s/m$ by Markov's inequality. Its share there is at least $2v$. Multiply any qualifying share by its estimated group mass and normalize the resulting vector. This proves the certificate at cost $O(D^2 M(1+m/k^2)/e^2)$.
+
+\paragraph{The screen.}
+For $d\ge2$ use $R=m^{1-\gamma_d}/100$ and reduce $k$ if necessary to $\max(2,\lfloor m^{\gamma_d/2}\rfloor)$. This changes the displayed cost by a constant factor. Bounded $m$ can use one batch. With $a=(k-1)/(m-1)$ we have $aR\le 1/25$. Apply the first batch of Appendix~\ref{sec:two} on $m$ labels with this $R$ and a sufficiently small constant screening tolerance. Its proof only needs small $aR$. At cost $O(Dm^2/(k^2 R))$, it gives $h\le4R$, $|L|\ge m/2$, $\max_L p_j\le 2/R$, and \eqref{eq:vheavy}. Abort on size failure. Write $P,\lambda,q,r,A,B_*$ as there, now for this split.
+
+If $\lambda>0$ and $h>0$, then $B_*\ge c_0$ for an absolute $c_0>0$. Indeed, take a largest light mass $b_0$ and its label $j$. If $\lambda/b_0\ge R/4$, the last display of the first-batch proof, derived under $p_i<b_0/2$, contradicts the small screening tolerance. Otherwise
+\[
+ (1-\eta)aR\le f_j\le a\left(\lambda/b_0+\sum_{i\in H}p_i/(p_i+b_0)\right),
+\]
+by subadditivity of $x/(b_0+x)$, with $\eta$ the screen tolerance. The heavy sum is then at least $R/2$. Its average is at least $1/8$ and only increases for smaller positive light masses.
+
+Under the floor promise every heavy mass is at least $m/(32 RM)$: indeed $8R\ge s_i\ge |L|/(Mp_i+1)$. Consequently for nonempty $H$ a recursive certificate for $q$ with parameter $32RM/m$ must succeed under the promise. Use tolerance $\xi=e/C_1$ here and in the local estimates below, for an absolute large $C_1$. Decline on recursive failure to certify.
+
+\paragraph{Light certificate.}
+In the second batch try dyadic guesses $z$ from one down through $m/(4M)$ (in recursive use below the ratio $M/m$ is at most a constant times $n/\varepsilon$). For each use the earlier light bin construction with $B=\max(1,\lfloor zR/(C_2 D)\rfloor)$, aborting this guess for bin sizes outside $[m/(8B),4m/B]$. On the same unions with the first bin, or the whole light set if $B=1$, use the one-batch certificate with parameter $16Mz/B$ enlarged to at least the union size. Require all to pass at tolerance $\xi$. Reconstruct $r$ as before by dividing each estimated vector by its first-bin share and normalizing after concatenation. Use any successful guess or decline if none passes.
+
+If $\lambda>0$, acceptance implies the first bin is positive since at least one union is nonnull and it certified all its labels. Thus every union is nonnull and every coordinate of $r$ has relative error $O(\xi)$ by the common scaling. Under the promise $\lambda\ge m/(2M)$ and a guess $z\le\lambda<2z$ passes: the Bernstein bounds in the two-batch proof give the size bounds and union mass at most $8z/B$, so the local floor is valid. The cost per guess is of order at most
+\[
+ \frac{D^2 Mz}{\xi^2}\left(1+\frac{m}{Bk^2}\right)
+ \lesssim \frac{D^3 M}{\xi^2}\left(1+\frac{m}{Rk^2}\right).
+\]
+
+\paragraph{Certifying the scale.}
+If $h=0$ return the light estimate. Otherwise also prequery in batch two $t=\lceil C_3 DM/(h\xi^2)\rceil$ independent pairs per heavy label against uniform light opponents. Let $X_i$ be $|L|$ times the frequency of light wins. Estimate $A$ by $\widehat A=\sum_i\widehat q_i X_i/h$. As before, estimate $B_*$ by weighting per-light-label empirical heavy win rates against uniform heavy opponents by $\widehat r$, using $O(D/\xi^2)$ fresh pairs per light label. Decline unless
+\[
+ \widehat A\ge c_0 m/(4M),\qquad \widehat B_*\ge c_0/2.
+\]
+On passing, use $\widehat\lambda=\widehat A/(\widehat A+\widehat B_*)$ and its complement to mix the estimates.
+
+If $\lambda=0$, $P=1$ and the certified heavy law has no zeros, so $\widehat A=0$. If $P=0$, the light certificate ensures all light masses are positive and $\widehat B_*=0$. Otherwise the $B_*$ error is $O(\xi)$ by bounded differences and relative accuracy. With $A'=\sum_i q_i X_i/h$, independent pair trials and $q_i\le1$ give variance at most $m A/(ht)$ and individual summands bounded by $m/(ht)$. Hence
+\[
+ |A'-A|\lesssim \xi\sqrt{(m/M)A}+\xi^2 m/M
+\]
+by Bernstein's inequality. Nonnegativity gives $\widehat A=(1\pm\xi)A'$. Thus acceptance guarantees relative error $O(\xi)$ in $A$, and the promise ensures acceptance since $A\ge\lambda B_*\ge c_0m/(2M)$. Both mixture weights have relative errors $O(\xi)$, as required.
+
+There is only one recursive certificate call. Its dimension-dependent cost fits by
+\[
+ (R/m)R^{\gamma_{d-1}}\le m^{\gamma_d},
+\]
+since $(1-\gamma_d)(1+\gamma_{d-1})=1+\gamma_d$. This proves the certificate cost by induction, absorbing the fixed tolerance loss into $C^d$.
+
+\subsection{Removing the floor}
+
+For one batch use Theorem~\ref{thm:onebatch}. Otherwise apply the same screen on $m=n$ labels. Learn $r$ with $\lambda\TV(\widehat r,r)=O(\eta)$ as in the two-batch proof, for $\eta$ a small multiple of $\varepsilon$. Its cost with general $R$ is $O(D^2(n+n^2/(Rk^2))/\eta^2)$ by the same sum over bins. If $h=0$ return this law. Recursively learn $q$ in TV to $\eta$ on $H$ for the final mixture. The following separate certificates serve only to set the mixture weights.
+
+In parallel on $H$ run $(d-1)$-batch certificates for dyadic $z$ from one down through $\eta$, with parameter $32R/z$ and tolerance $\eta/(64z)$. If $\lambda\ge\eta$ then \eqref{eq:vorder} applies by using a sufficiently small multiple of $\eta$ as screening tolerance, at an extra factor $O(1/\eta^2)$ in screen cost. In particular every $p_i$ on $H$ is positive, and
+\[
+ 8R\ge s_i\ge \lambda/(p_i+\max_L p_j)\ge\lambda/(3p_i).
+\]
+Thus a certificate with $z\le\lambda<2z$ must return. Use the largest returning scale and denote its estimate by $q^*$. If none returns, set $\widehat\lambda=0$.
+
+Use the same scale measurements as for certification with $M=n$, $\xi=\eta$ and $q^*$ in place of $\widehat q$. If $P=0$ and $h>0$ the order condition would be impossible, so $P>0$. The relative tolerance of $q^*$ times $\lambda$ is $O(\eta)$ even when $\lambda<\eta$. Since $PA=\lambda B_*\le1$, the Bernstein bound and nonnegativity yield
+\[
+ P|\widehat A-A|+\lambda|\widehat B_*-B_*|=O(\eta).
+\]
+Use the same ratio rule as in the two-batch proof with cutoff $c_0/2$ on $\widehat B_*$. This gives additive error $O(\eta)$ in the mixture weight and hence TV error $O(\eta)$ overall.
+
+The certificate costs sum geometrically since their dependence on $z$ is proportional to $z$. Both these costs and the recursive TV call fit the claimed budget by $R^{1+\gamma_{d-1}}\le n^{1+\gamma_d}$. Only the TV call recurses on unrestricted inputs. The certificates each follow a single shrinking branch, with their light tests and scale measurements scheduled concurrently with the first remaining batch. This gives at most $d$ batches. All sizes and list lengths are capped as indicated, declining or returning a default vector on abort.
+
+For the probability accounting, there are $O(\log n)$ levels before the bounded-size base case. The inverse floors in certificate recursion decrease and start at most $O(n/\eta)$, so all dyadic lists have $O(D)$ entries. There are polynomially many tests and concentration events in $n$ and $D$, including all labels and partitions. Taking their error probabilities at most $\delta$ divided by a sufficiently large fixed polynomial in $n,D$ costs only constant factors inside $D$. The estimates are conditional on the preceding design information, so a union bound suffices without conditioning any query list on its own success.
 
 \end{document}
