@@ -134,7 +134,7 @@ ordinary sampling, the largest possible penalty is $\Theta(n/k)$.
 
 If entries themselves are expensive, using menus of size $\min\{k,\lceil\log(1/\delta)\rceil\}$ already attains the optimal call count and optimal total number of entries simultaneously (Appendix~\ref{sec:extension}).
 
-The closest results address two different targets. \citet{kleinberg2026providers} study learning from restricted families of data providers, including the family of all pairs. With each pair as its own witness, their Algorithm~1 uses exactly our pair transition. They restart for each terminal sample. We estimate the distribution from the entire trajectory of a single run. For strictly positive weights the revised preprint of \citet{mnl} uses pairs to learn the choice distributions on \emph{all} slates simultaneously to TV accuracy $\varepsilon$ with $O(n\log n/\varepsilon^2)$ adaptive queries at constant confidence. This implies a bound for the full slate as well. The extra logarithm is necessary for their simultaneous target. Here only the original distribution must be learned. This distinction permits a log-free constant-confidence rate, while the cost of driving the failure probability to zero depends sharply on the available menu size.
+The closest results address two different targets. \citet{kleinberg2026providers} study learning from restricted families of data providers, including the family of all pairs. For pairs their Theorem~4.4 already gives the nearly linear bound $O(n(\log n)^2\log(n/\delta)/\varepsilon^2)$. The pair transition of our learner is theirs, and so is its refresh bound with rate $1/(n-1)$ (their Lemma~4.7). Their Algorithm~1 restarts the chain for each sample. Their nearly linear Algorithm~2 does not restart. It runs one trajectory of the chain at every node of a balanced binary tree over the labels, uses the time average to estimate how the mass of the node splits, and multiplies the estimates. The logarithms come from the levels of the tree and a union bound over its nodes. We run a single chain on all labels and return its empirical law. The new ingredients are the bound for the total variation error of this law without a logarithm, the extension to larger menus, and the lower bound for the confidence term. For strictly positive weights the revised preprint of \citet{mnl} uses pairs to learn the choice distributions on \emph{all} slates simultaneously to TV accuracy $\varepsilon$ with $O(n\log n/\varepsilon^2)$ adaptive queries at constant confidence. This implies a bound for the full slate as well. The extra logarithm is necessary for their simultaneous target. Here only the original distribution must be learned. This distinction permits a log-free constant-confidence rate, while the cost of driving the failure probability to zero depends sharply on the available menu size.
 
 \paragraph{One trajectory, two scales.}
 Our learner follows a $k$-winner chain. At state $i$, it selects a uniformly
@@ -666,8 +666,8 @@ dependence \citep{adar2025mass}, but learning every labeled probability
 remains dimension dependent. \citet{kleinberg2026providers} characterize
 which fixed menu families permit labeled learning. Their analysis gives
 a pairwise upper bound with extra polylogarithmic factors and asks whether
-such gaps can be closed. It does not give an empirical-trajectory risk bound,
-confidence lower bound, or menu-size interpolation.
+such gaps can be closed. It uses time averages of trajectories for the binary splits of a tree. It does not bound the total variation error of the empirical law of one trajectory, and it has no
+confidence lower bound or menu-size interpolation.
 
 \paragraph{Pairwise and setwise choice.}
 Fixed-design BTL work estimates latent scores under graph and dynamic-range
@@ -715,13 +715,37 @@ bound shows that no other estimator can bypass this tradeoff.
 \item Theorem~\ref{thm:minimax} states every parameter range and oracle
 assumption. The paper and supplement together prove the lemmas, including zero masses,
 arbitrary starts, adaptive queries, and the half-heavy limit.
-\item The work is theoretical and uses no empirical data. A deterministic
+\item The work is theoretical. The script \texttt{simulate\_menus.py} reproduces Table~\ref{tab:sim}. A deterministic
 script checks stationarity, PSD, minorization, every adjacent-menu Loewner
 inequality, Green domination, finite-horizon covariance, and bounded-menu KL
 on 169 seeded profiles across every menu size.
 \end{enumerate}
 
 \appendix
+\section{A simulation of the two scales}\label{sec:sim}
+We run the chain from stationarity for $n=64$ labels and $T=4096$ queries, $2000$ times for each menu size. The first distribution has one label of mass $\frac12$ and equal masses for the others. The second has masses proportional to $1/i$. Table~\ref{tab:sim} lists the mean of the TV error and the distance from the mean to its $99\%$ quantile. For the first distribution this distance decreases by a factor of about six between $k=2$ and $k=64$, and its product with $\sqrt{\alpha_k}$ varies much less. The mean decreases by a factor of about $2.3$. This is the separation in \eqref{eq:oracle}, where only the second term depends on the menu size. For the second distribution no label is heavy enough to give the full effect, and the distance to the quantile decreases by a factor of about four.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{TV error of one trajectory, $n=64$, $T=4096$. The column ``upper'' is the $99\%$ quantile minus the mean. The column ``scaled'' is $1000\sqrt{\alpha_k}$ times this value.}
+\label{tab:sim}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}rcccccc@{}}
+\toprule
+& \multicolumn{3}{c}{one heavy label} & \multicolumn{3}{c}{masses $\propto1/i$}\\
+$k$ & mean & upper & scaled & mean & upper & scaled\\
+\midrule
+$2$ & $0.087$ & $0.074$ & $9.3$ & $0.096$ & $0.042$ & $5.3$\\
+$4$ & $0.060$ & $0.046$ & $10.0$ & $0.064$ & $0.027$ & $5.9$\\
+$8$ & $0.049$ & $0.026$ & $8.8$ & $0.051$ & $0.019$ & $6.4$\\
+$16$ & $0.043$ & $0.019$ & $9.2$ & $0.045$ & $0.015$ & $7.3$\\
+$32$ & $0.040$ & $0.013$ & $9.1$ & $0.042$ & $0.012$ & $8.6$\\
+$64$ & $0.038$ & $0.012$ & $11.6$ & $0.041$ & $0.011$ & $11.0$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Adaptive stopping and the prices of calls and entries}\label{sec:extension}
 Suppose a learner can choose the menu size on every call, up to $k$, and stop adaptively. Let $Q$ and $S$ bound respectively its expected number of calls and expected total number of entries across menus, uniformly over the target. Write $L=\log(1/\delta)$. In the range of Theorem~\ref{thm:minimax}, necessary conditions are
 \[

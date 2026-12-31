@@ -1,10 +1,8 @@
 # The Menu-Size Law for Conditional Distribution Learning
 
-[Paper](main.pdf) | [Paper page](https://mltheory.dev/p/the-confidence-cost-of-pairwise-distribution-learning.html) | [DOI](https://doi.org/10.5281/zenodo.25760124)
+[Paper](main.pdf) | [Paper page](https://mltheory.dev/p/the-confidence-cost-of-pairwise-distribution-learning.html) | [DOI](https://doi.org/10.5281/zenodo.25830351)
 
-How does the largest allowed menu of labels affect the number of conditional samples needed to learn a discrete distribution?
-
-For n labels, maximum menu size k and total variation error ε, the optimal adaptive query count is of order (n + (n/k) log(1/δ))/ε² at failure probability δ. A single random walk achieves this rate by repeatedly drawing a winner from a menu containing its current label. Fixing all queries in advance replaces the factor n/k in the confidence term by its square. For fixed accuracy and confidence, two batches of pairwise queries cost n^(4/3) up to logarithmic factors. Three batches are necessary and sufficient for nearly linear cost, even when a query on a zero-mass menu can return an arbitrary label in that menu.
+A conditional query selects a menu of labels and returns a draw from the unknown distribution restricted to that menu. We determine exactly how the largest available menu controls the complexity of learning the whole labeled distribution. For a distribution on n labels, total-variation accuracy ε, failure probability δ, and menus of size at most k, the minimax query complexity is of order (n + (n/k) log(1/δ))/ε² for 2 ≤ k ≤ n. Thus menu size interpolates sharply between pairwise access, whose confidence cost is multiplicative in n, and ordinary sampling, whose confidence cost is additive. We use the occupation measure of one trajectory of a k-winner Markov chain. A Green-function bound for pairs and a data-processing inequality for larger menus give mean error O(√(n/T)) after T queries. Refreshing from stationarity with probability (k−1)/(n−1) yields the confidence term. If all menus are fixed in advance, the multiplier of log(1/δ) increases from n/k to (n/k)². With two batches the fixed-accuracy, fixed-confidence complexity is of order n + n^(4/3)/k² up to logarithms. Three batches of pairs suffice for O(n log³(2n/(εδ))/ε²) calls. Thus three batches are necessary and sufficient for nearly linear pairwise learning at fixed accuracy and confidence.
 
 Keywords: conditional sampling, distribution learning, pairwise comparisons, confidence bounds, adaptive queries
 
